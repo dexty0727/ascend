@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ascend</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Ascend">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0A0A0C;--card:#15151A;--card2:#1C1C23;--line:#26262F;
+  --text:#F3F3F5;--muted:#8A8A96;--accent:#FF5A1F;--accent2:#FFB020;
+  --good:#2ED47A;--bad:#FF4D5E;--r:18px;
+  --grad:linear-gradient(135deg,#FF5A1F,#FFB020);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#main{padding:18px 16px 110px;max-width:1100px;margin:0 auto}
+h1{font-size:26px;margin:0;font-weight:900;letter-spacing:-.5px}
+h2{font-size:13px;margin:22px 2px 10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.4px;font-weight:800}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media (min-width:600px){.cols{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:13px}
+.chip.on{background:var(--grad);color:#111;border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;background:var(--grad);color:#111;font-weight:900;letter-spacing:.3px;width:100%;text-transform:uppercase;font-size:14px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #4a2028}
+.btn.sm{width:auto;padding:9px 14px;font-size:12px;border-radius:11px}
+.btn:active,.chip:active,.habit:active{transform:scale(.97)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* hero */
+.hero{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:120px;height:120px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .big{font-size:28px;font-weight:900}
+.stat{font-size:24px;font-weight:900}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .4s}
+/* habits */
+.habit{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;transition:transform .1s}
+.habit .ico{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.habit .name{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.check{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;font-size:20px;font-weight:900;color:transparent;transition:all .2s}
+.check.on{background:var(--good);border-color:var(--good);color:#0A0A0C}
+.habit.done .name{color:var(--muted);text-decoration:line-through}
+.dots{display:flex;gap:5px;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:3px;background:var(--card2);border:1px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.off{opacity:.25}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,12,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px 10px;z-index:10}
+nav .in{display:flex;width:100%;max-width:640px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:700}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.fab{position:fixed;right:20px;bottom:88px;width:58px;height:58px;border-radius:18px;background:var(--grad);color:#111;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(255,90,31,.35);z-index:9}
+@media (min-width:1140px){.fab{right:calc(50% - 530px)}}
+/* sheet */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#ov.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:10px 18px 28px;transform:translateY(105%);transition:transform .25s ease;z-index:21}
+#sheet.on{transform:none}
+#sheet .grab{width:44px;height:5px;background:var(--line);border-radius:9px;margin:4px auto 14px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin:14px 0 7px}
+input[type=text],input[type=date],input[type=time],input[type=number],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;outline:none;color-scheme:dark}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:110px;resize:vertical}
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emojis button{aspect-ratio:1;border-radius:11px;background:var(--bg);font-size:21px;border:1px solid var(--line)}
+.emojis button.on{border-color:var(--accent);background:#2a1a12}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.colors button.on{border-color:#fff}
+.days{display:flex;gap:6px}
+.days button{flex:1;padding:11px 0;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-weight:800;color:var(--muted)}
+.days button.on{background:var(--grad);color:#111;border-color:transparent}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+/* goals */
+.ms{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ms .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;font-weight:900}
+.ms.on .box{background:var(--good);border-color:var(--good);color:#111}
+.ms.on span{color:var(--muted);text-decoration:line-through}
+/* focus */
+.timer{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:8px auto 18px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer .t{font-size:60px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted)}
+.bars i{width:100%;background:var(--grad);border-radius:6px 6px 3px 3px;min-height:3px}
+/* profile */
+.avatar{width:64px;height:64px;border-radius:20px;background:var(--grad);color:#111;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid3 .card{margin:0;padding:14px 10px;text-align:center}
+.grid3 .stat{font-size:22px}
+.grid3 small{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--card2)}
+.mood{display:flex;justify-content:space-between;gap:8px}
+.mood button{flex:1;font-size:28px;padding:10px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.mood button.on{border-color:var(--accent);background:#2a1a12}
+.switch{width:50px;height:30px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:all .2s}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch.on::after{left:23px;background:#fff}
+#toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-80px);background:var(--grad);color:#111;font-weight:900;padding:10px 18px;border-radius:99px;transition:transform .3s;z-index:40;box-shadow:0 8px 30px rgba(255,90,31,.4)}
+#toast.on{transform:translate(-50%,0)}
+.quote{font-size:17px;font-weight:700;line-height:1.45}
+.challenge{background:linear-gradient(135deg,#2a1408,#1a1208);border-color:#4a2410}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+/* onboarding */
+.onb{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:560px;margin:0 auto;padding:30px 20px}
+.logo{font-size:44px;font-weight:900;letter-spacing:-1.5px}
+.jentry{padding:12px 0;border-top:1px solid var(--line)}
+/* coach */
+.coach.reset{background:linear-gradient(135deg,#2a0f14,#15151A 70%);border-color:#4a1d26}
+.coach.rising{background:linear-gradient(135deg,#2a1d08,#15151A 70%);border-color:#4a3410}
+.coach.elite{background:linear-gradient(135deg,#0d2a1b,#15151A 70%);border-color:#174a2e}
+.tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.tag.reset{background:#FF4D5E22;color:#FF7a87}.tag.rising{background:#FFB02022;color:#FFC555}.tag.elite{background:#2ED47A22;color:#4fe394}
+.live{font-size:13px;font-weight:700;margin-top:10px}
+.act{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.act:first-child{border-top:0;padding-top:2px}
+.act .ai{font-size:20px;width:28px;text-align:center;flex:none}
+.act .at{flex:1;font-size:14px}
+/* analytics */
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .chip{flex:none}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}
+.kpi small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:24px;font-weight:900;margin:3px 0 2px}
+.delta{font-size:12px;font-weight:800}.delta.up{color:var(--good)}.delta.down{color:var(--bad)}.delta.flat{color:var(--muted)}
+.chart svg{width:100%;height:170px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:700;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+.hbar .hl{width:70px;color:var(--muted);font-weight:800;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .ht{flex:1;height:12px;background:var(--card2);border-radius:99px;overflow:hidden}
+.hbar .ht i{display:block;height:100%;border-radius:99px}
+.hbar .hv{width:44px;text-align:right;font-weight:800;flex:none}
+.stack{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--card2)}
+.stack i{display:block;height:100%}
+table.lb{width:100%;border-collapse:collapse;font-size:13px}
+table.lb th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;text-align:right;padding:6px 4px;font-weight:800}
+table.lb th:first-child,table.lb td:first-child{text-align:left}
+table.lb td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;font-weight:700}
+table.lb tr.sel td{color:var(--accent)}
+.celebrate{text-align:center;padding:10px 0 4px}
+.celebrate .em{font-size:72px;line-height:1;animation:pop .5s ease}
+/* iPhone: safe areas (notch, home bar) and no zoom on input focus */
+html{-webkit-text-size-adjust:100%}
+#main{padding-top:calc(18px + env(safe-area-inset-top))}
+nav{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.fab{bottom:calc(88px + env(safe-area-inset-bottom))}
+#sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#toast{top:calc(22px + env(safe-area-inset-top))}
+input[type=text],input[type=date],input[type=time],textarea{font-size:16px}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="main"></div>
+<nav id="nav"><div class="in"></div></nav>
+<div id="ov" data-a="closeSheet"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const A = window.Android || null;
+function nat(fn, ...args){ try{ if(A && typeof A[fn]==='function') return A[fn](...args); }catch(e){} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => dkey(new Date());
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const parseKey = k => { const [a,b,c] = k.split('-').map(Number); return new Date(a,b-1,c); };
+const DOW = ['S','M','T','W','T','F','S'];
+const DOW3 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* ---------- content (original) ---------- */
+const QUOTES = [
+ "Motivation gets you started. Discipline gets you through the days motivation doesn't show up.",
+ "You don't rise to your goals. You fall to your daily habits. Build better ones.",
+ "Nobody is coming to save you. Good news: you don't need saving. You need reps.",
+ "Comfort is the slowest way to lose. Do the hard thing first.",
+ "The scoreboard doesn't care how you felt. It cares what you did.",
+ "Be the person your future self thanks, not the one they apologise for.",
+ "One percent better isn't flashy. Compounded for a year, it's a different life.",
+ "Feelings are visitors. Let them come, let them go, and keep your promises anyway.",
+ "Your excuses are lying to you. Your results never do.",
+ "Win the morning, and the day is already leaning your way.",
+ "Hard choices, easy life. Easy choices, hard life. Choose.",
+ "Don't wait to be ready. Start, and readiness catches up.",
+ "Every rep you skip is a rep your competition takes.",
+ "Silence the noise. Lock in. Let the results talk.",
+ "A streak is just a promise you kept to yourself again and again.",
+ "Pressure is a privilege. It means something is at stake.",
+ "Average is a habit too. Pick a better one.",
+ "Grind in private. Shine when it counts.",
+ "Track it, and you can improve it. Ignore it, and it runs you.",
+ "Discomfort now is a down payment on freedom later.",
+ "You are one decision away from a completely different day.",
+ "Don't count the days. Make the days count, then count the streak.",
+ "The best time to start was yesterday. The second best is right now.",
+ "Small wins stack. Stack enough and you build a tower.",
+ "Showing up on bad days is what makes good days possible.",
+ "If it's important, do it daily. If it's not, stop doing it daily.",
+ "Respect the process and the process will respect you back.",
+ "You're not tired of trying. You're tired of not finishing. Finish.",
+ "Make it so consistent that quitting feels weird.",
+ "Talk less. Train more. Repeat."
+];
+const CHALLENGES = [
+ "Take a 2-minute cold shower finish.","No phone for the first hour after waking.","Do 50 push-ups today (split it up if needed).",
+ "Write down 3 things you're grateful for.","Walk 10,000 steps.","Read 20 pages of a non-fiction book.",
+ "Zero sugar today.","Spend 30 minutes deep-working with your phone in another room.","Message someone you appreciate and tell them why.",
+ "Go to bed 30 minutes earlier tonight.","Drink 3 litres of water.","Do 10 minutes of stretching or mobility.",
+ "Plan tomorrow tonight: write your top 3 priorities.","Meditate for 10 minutes.","No social media for the whole day.",
+ "Clean and organise your workspace.","Learn one new skill for 20 minutes.","Do 100 squats today.",
+ "Eat one meal with zero screens.","Do the task you've been avoiding most, first thing.","Spend 15 minutes outside in daylight.",
+ "No complaining, out loud or in your head, all day.","Hold a plank for a total of 3 minutes.","Cook a healthy meal from scratch.",
+ "Write one page about the person you want to be in 5 years.","Say no to one thing that doesn't serve you.","Review your goals and update one milestone.",
+ "Do something kind for a stranger.","Wake up at your target time without snoozing.","Spend 20 minutes on your finances or budget.",
+ "Run or jog for 20 minutes.","Unfollow 10 accounts that waste your time.","Do a 24-hour no-junk-food reset.",
+ "Write down your biggest fear and one step to face it.","Practise 5 minutes of box breathing.","Call a family member just to check in.",
+ "Finish one thing you started and abandoned.","Take the stairs every time today.","Journal for 10 minutes before bed.","Do 3 Pomodoro focus sessions."
+];
+const TEMPLATES = [
+ ['⏰','Wake up early'],['💪','Workout'],['📖','Read 10 pages'],['🧘','Meditate'],['💧','Drink 3L water'],['🚿','Cold shower'],
+ ['🚫','No social media'],['🍬','No sugar'],['✍️','Journal'],['🚶','Walk 10k steps'],['🛏️','Sleep by 11pm'],['🎯','Deep work 1h'],
+ ['🥗','Eat clean'],['📵','No phone in bed'],['🙏','Gratitude'],['💰','Track spending']
+];
+const ICONS = ['🔥','💪','📖','🧘','💧','🚿','⏰','🚫','🍬','✍️','🚶','🏃','🛏️','🎯','🥗','📵','🙏','💰','🧠','🎸','💻','🧹','🌞','❤️','🏋️','🚴','🥊','🎨','📚','🦷','💊','🌱'];
+const COLORS = ['#FF5A1F','#FFB020','#2ED47A','#22B8F0','#7C5CFF','#FF4D9A','#FF4D5E','#A0A0B0'];
+const MOODS = ['😞','😕','😐','🙂','🔥'];
+const RANKS = ['Rookie','Starter','Grinder','Hustler','Warrior','Machine','Beast','Titan','Legend','Immortal'];
+const TIER = {
+ reset:{title:'Reset & bounce back', sub:'Yesterday was tough. Today is a clean slate.', em:'🔄', color:'#FF4D5E'},
+ rising:{title:'Solid. Now sharpen it.', sub:'You beat half. Let\'s push for 90%+.', em:'📈', color:'#FFB020'},
+ elite:{title:'Elite. Defend it.', sub:'Top-tier day. Run it back today.', em:'👑', color:'#2ED47A'}
+};
+const TIER_Q = {
+ reset:[
+  "A bad day is data, not a verdict. Read it, adjust, go again.",
+  "You didn't lose yesterday. You learned what gets in your way.",
+  "Never miss twice. One slip is an accident; two is the start of a new habit.",
+  "The comeback starts with one small, boring, completed task.",
+  "Winners aren't the ones who never fall. They're the ones who get up faster.",
+  "Lower the bar, not the standard. Do the 2-minute version, but do it.",
+  "Yesterday is closed. Today is wide open. Walk in.",
+  "Momentum is built, not found. Lay the first brick now."],
+ rising:[
+  "Good is the enemy of great only if you stop here. Keep climbing.",
+  "More than half the battle won. Now go win the rest.",
+  "You're proving you can. Now prove you will, every day.",
+  "Consistency is quiet. Results are loud. Stay quiet a little longer.",
+  "The gap between good and great is a few extra reps nobody sees.",
+  "The engine is running. Time to shift up a gear.",
+  "Progress over perfection, but never stop chasing better.",
+  "Every habit you finish is a promise kept. Keep a few more."],
+ elite:[
+  "Excellence isn't one great day. It's what you do again tomorrow.",
+  "Reaching the top is hard. Staying there is the real flex.",
+  "Don't celebrate too long. Champions guard what they've earned.",
+  "You set the standard yesterday. Today, you meet it again.",
+  "Discipline at this level becomes identity. This is who you are now.",
+  "The streak is the reward. Protect it like it's worth something, because it is.",
+  "Rare air up here. Breathe it in, then get back to work.",
+  "Greatness is boring repetition done brilliantly. Repeat."]
+};
+const TIER_L = {
+ rising:[
+  "You showed up when it counted. That's the foundation of everything.",
+  "Most people who start never get this far. You're ahead.",
+  "Your future self just noticed. Give them one more reason to smile.",
+  "Small upgrades today turn into a different person by next month.",
+  "You're closer to your best day than you think."],
+ elite:[
+  "You were in the top tier yesterday. Make it two in a row.",
+  "This is what discipline looks like. Lock it in for tomorrow.",
+  "Don't change the formula. Run it back.",
+  "You're not hoping for good days anymore. You're building them."]
+};
+const STREAK_MS = [3,7,14,21,30,50,75,100,150,200,365];
+const MS_LINES = {3:'Three days in. The habit is starting to stick.',7:'A full week. You\'re officially building something.',14:'Two weeks strong. This is becoming automatic.',21:'21 days. The old you wouldn\'t recognise this.',30:'A whole month. That\'s identity-level change.',50:'Fifty days. Most people never get here.',75:'75 days. Unstoppable.',100:'Triple digits. Legendary discipline.'};
+
+/* ---------- state ---------- */
+const KEY = 'ascend.v1';
+function defaults(){ return {v:1, profile:null, habits:[], log:{}, challenges:{}, goals:[], journal:{}, focus:[], meta:{}, settings:{reminder:{on:false,h:20,m:0}, focusLen:25, breakLen:5}}; }
+function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if(r && r.v){ const d = defaults(); return Object.assign(d, r, {settings:Object.assign(d.settings, r.settings||{})}); } }catch(e){} return defaults(); }
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let tab = 'today';
+
+/* ---------- logic ---------- */
+const isSched = (h,d) => h.days.includes(d.getDay()) && dkey(d) >= h.created;
+const isDone = (h,k) => !!(S.log[k] && S.log[k][h.id]);
+function streak(h){
+  let d = new Date(), n = 0;
+  if(isSched(h,d) && !isDone(h,dkey(d))) d = addDays(d,-1);
+  for(let i=0;i<2000;i++){
+    const k = dkey(d); if(k < h.created) break;
+    if(isSched(h,d)){ if(isDone(h,k)) n++; else break; }
+    d = addDays(d,-1);
+  }
+  return n;
+}
+function bestStreak(h){
+  let d = parseKey(h.created), end = today(), cur = 0, best = 0;
+  for(let i=0;i<4000 && dkey(d) <= end;i++){
+    const k = dkey(d);
+    if(isSched(h,d)){ if(isDone(h,k)){ cur++; best = Math.max(best,cur); } else if(k !== end) cur = 0; }
+    d = addDays(d,1);
+  }
+  return best;
+}
+function dayStat(d){
+  const k = dkey(d), hs = S.habits.filter(h => isSched(h,d));
+  const done = hs.filter(h => isDone(h,k)).length;
+  return {total:hs.length, done, ratio: hs.length ? done/hs.length : 0};
+}
+function perfectStreak(){
+  if(!S.profile) return 0;
+  let d = new Date(), n = 0; const start = S.profile.created;
+  const t = dayStat(d); if(!(t.total && t.done === t.total)) d = addDays(d,-1);
+  for(let i=0;i<2000;i++){
+    if(dkey(d) < start) break;
+    const s = dayStat(d);
+    if(s.total){ if(s.done === s.total) n++; else break; }
+    d = addDays(d,-1);
+  }
+  return n;
+}
+function totalCompletions(){ let n = 0; for(const k in S.log) n += Object.values(S.log[k]).filter(Boolean).length; return n; }
+function xp(){
+  let x = totalCompletions()*10 + Object.keys(S.challenges).length*20 + S.focus.reduce((a,f)=>a+f.mins,0) + Object.keys(S.journal).length*15;
+  S.goals.forEach(g => { x += g.milestones.filter(m=>m.done).length*25; if(g.done) x += 100; });
+  return x;
+}
+function levelInfo(x){
+  let lvl = 1, need = 100, acc = 0;
+  while(x >= acc+need){ acc += need; lvl++; need = 100 + (lvl-1)*50; }
+  return {lvl, into:x-acc, need, rank:RANKS[Math.min(RANKS.length-1, Math.floor((lvl-1)/3))]};
+}
+function hashDay(k, mod){ let h = 0; for(const c of k) h = (h*31 + c.charCodeAt(0)) >>> 0; return h % mod; }
+const todaysChallenge = () => CHALLENGES[hashDay(today()+'c', CHALLENGES.length)];
+const todaysQuote = () => QUOTES[hashDay(today()+'q', QUOTES.length)];
+const focusMins = k => S.focus.filter(f => f.date === k).reduce((a,f)=>a+f.mins,0);
+
+/* ---------- ui helpers ---------- */
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 1700); }
+function buzz(ms){ nat('vibrate', ms||15); }
+function ring(pct, size, stroke, color){
+  const r = (size-stroke)/2, c = 2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="g${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A1F"/><stop offset="1" stop-color="#FFB020"/></linearGradient></defs>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#1F1F27" stroke-width="${stroke}"/>
+  <circle class="rp" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color||`url(#g${size})`}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,pct))}" style="transition:stroke-dashoffset .5s"/></svg>`;
+}
+const ICON = {
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>',
+ habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
+ goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ focus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
+ stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+const TABS = [['today','Today'],['habits','Habits'],['stats','Stats'],['goals','Goals'],['focus','Focus'],['me','Me']];
+
+/* ---------- views ---------- */
+function habitRow(h, k, showToggle){
+  const done = isDone(h,k), st = streak(h);
+  let dots = '';
+  for(let i=6;i>=0;i--){ const d = addDays(new Date(),-i); const sch = isSched(h,d); dots += `<i class="${isDone(h,dkey(d))?'on':''} ${sch?'':'off'}"></i>`; }
+  return `<div class="habit ${showToggle&&done?'done':''}" data-a="${showToggle?'toggle':'editHabit'}" data-id="${h.id}">
+    <div class="ico" style="background:${h.color}22">${h.icon}</div>
+    <div class="grow"><div class="name">${esc(h.name)}</div>
+      ${showToggle ? `<div class="sub">🔥 ${st} day streak</div>` : `<div class="sub">🔥 ${st} now · 🏆 ${bestStreak(h)} best · ${h.days.length===7?'Every day':h.days.map(x=>DOW3[x]).join(' ')}</div><div class="dots">${dots}</div>`}
+    </div>
+    ${showToggle ? `<div class="check ${done?'on':''}">✓</div>` : '<div class="muted" style="font-size:22px">›</div>'}
+  </div>`;
+}
+
+const views = {
+today(){
+  const now = new Date(), k = today(), st = dayStat(now), hr = now.getHours();
+  const greet = hr < 5 ? 'Still up' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const L = levelInfo(xp()), ps = perfectStreak();
+  const todays = S.habits.filter(h => isSched(h,now));
+  const ch = todaysChallenge(), chDone = !!S.challenges[k];
+  const j = S.journal[k];
+  return `
+  <div class="top"><div><div class="muted" style="font-weight:700">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>${greet}, ${esc(S.profile.name)}</h1></div>
+    <button class="chip" data-a="tab" data-t="me">Lv ${L.lvl} · ${L.rank}</button></div>
+  ${coachCard()}
+  <div class="cols">
+  <div class="card"><div class="hero">
+    <div class="ring">${ring(st.ratio,120,12)}<div class="lbl"><div class="big">${Math.round(st.ratio*100)}%</div><div class="muted" style="font-size:12px;font-weight:700">today</div></div></div>
+    <div class="grow">
+      <div class="row" style="gap:18px;margin-bottom:12px"><div><div class="stat">🔥 ${ps}</div><div class="muted" style="font-size:12px;font-weight:700">PERFECT DAYS</div></div>
+      <div><div class="stat">${st.done}/${st.total}</div><div class="muted" style="font-size:12px;font-weight:700">HABITS</div></div></div>
+      <div class="row between muted" style="font-size:12px;font-weight:700;margin-bottom:6px"><span>LEVEL ${L.lvl}</span><span>${L.into}/${L.need} XP</span></div>
+      <div class="bar"><i style="width:${L.into/L.need*100}%"></i></div>
+    </div></div><div class="live">${liveLine(st)}</div></div>
+  <div class="card"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:8px">TODAY'S MINDSET</div><div class="quote">“${esc(todaysQuote())}”</div></div>
+  </div>
+  <div class="cols">
+  <div><h2 id="todayHabits">Today's habits</h2>
+  ${todays.length ? todays.map(h => habitRow(h,k,true)).join('') : `<div class="card empty"><b>No habits scheduled today</b>Build your system.<div style="margin-top:14px"><button class="btn sm" data-a="newHabit">+ Add habit</button></div></div>`}
+  </div>
+  <div><h2>Daily challenge</h2>
+  <div class="card challenge"><div class="row between" style="align-items:flex-start"><div class="grow"><div style="font-size:12px;font-weight:800;color:var(--accent2);letter-spacing:1px">+20 XP</div><div style="font-size:17px;font-weight:800;margin-top:4px">${esc(ch)}</div></div><div style="font-size:30px">⚡</div></div>
+  <div style="margin-top:14px"><button class="btn ${chDone?'ghost':''}" data-a="challenge">${chDone?'✓ Completed':'Mark complete'}</button></div></div>
+  <h2>Daily reflection</h2>
+  <div class="card" data-a="journal" data-k="${k}">
+    ${j ? `<div class="row"><div style="font-size:30px">${MOODS[(j.mood||3)-1]}</div><div class="grow"><div style="font-weight:800">Reflection saved</div><div class="muted" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(j.text||j.gratitude||'Tap to edit')}</div></div><div class="muted">›</div></div>`
+         : `<div class="row"><div style="font-size:30px">📝</div><div class="grow"><div style="font-weight:800">How did today go?</div><div class="muted" style="font-size:13px">Mood, gratitude and wins · +15 XP</div></div><div class="muted">›</div></div>`}
+  </div>
+  <div class="card row" data-a="tab" data-t="focus"><div style="font-size:30px">⏱️</div><div class="grow"><div style="font-weight:800">${focusMins(k)} min focused today</div><div class="muted" style="font-size:13px">Start a deep-work session</div></div><div class="muted">›</div></div>
+  </div></div>`;
+},
+habits(){
+  return `<div class="top"><h1>Habits</h1><span class="chip">${S.habits.length} active</span></div>
+  ${S.habits.length ? `<div class="cols">${S.habits.map(h => habitRow(h,today(),false)).join('')}</div>` : `<div class="card empty"><b>No habits yet</b>Tap + to build your first one.</div>`}
+  <button class="fab" data-a="newHabit">+</button>`;
+},
+goals(){
+  const active = S.goals.filter(g=>!g.done), done = S.goals.filter(g=>g.done);
+  const card = g => {
+    const n = g.milestones.length, d = g.milestones.filter(m=>m.done).length, pct = n ? d/n : (g.done?1:0);
+    let due = '';
+    if(g.deadline){ const days = Math.round((parseKey(g.deadline) - parseKey(today()))/86400000); due = g.done ? '' : days < 0 ? `<span style="color:var(--bad)">${-days}d overdue</span>` : days === 0 ? 'Due today' : `${days} days left`; }
+    return `<div class="card">
+      <div class="row between" style="align-items:flex-start"><div class="grow" data-a="editGoal" data-id="${g.id}"><div style="font-size:18px;font-weight:900">${g.done?'🏆 ':''}${esc(g.title)}</div>${g.why?`<div class="muted" style="font-size:13px;margin-top:3px">Why: ${esc(g.why)}</div>`:''}</div>
+      <button class="chip" data-a="editGoal" data-id="${g.id}">Edit</button></div>
+      <div class="row between muted" style="font-size:12px;font-weight:700;margin:12px 0 6px"><span>${d}/${n} milestones</span><span>${due}</span></div>
+      <div class="bar" style="margin-bottom:10px"><i style="width:${pct*100}%"></i></div>
+      ${g.milestones.map(m => `<div class="ms ${m.done?'on':''}" data-a="ms" data-g="${g.id}" data-m="${m.id}"><div class="box">✓</div><span>${esc(m.text)}</span></div>`).join('')}
+      ${!g.done && (n===0 || d===n) ? `<div style="margin-top:12px"><button class="btn" data-a="finishGoal" data-id="${g.id}">🏆 Complete goal · +100 XP</button></div>` : ''}
+    </div>`;
+  };
+  return `<div class="top"><h1>Goals</h1><span class="chip">${active.length} active</span></div>
+  ${active.length ? `<div class="cols">${active.map(card).join('')}</div>` : `<div class="card empty"><b>No active goals</b>Set a target, break it into milestones, crush it.</div>`}
+  ${done.length ? `<h2>Achieved</h2><div class="cols">${done.map(card).join('')}</div>` : ''}
+  <button class="fab" data-a="newGoal">+</button>`;
+},
+focus(){
+  const rem = tRemaining(), total = T.total || tLen();
+  const presets = T.mode === 'focus' ? [15,25,45,60,90] : [5,10,15];
+  const cur = T.mode === 'focus' ? S.settings.focusLen : S.settings.breakLen;
+  let bars = '', maxm = 1; const week = [];
+  for(let i=6;i>=0;i--){ const d = addDays(new Date(),-i); const m = focusMins(dkey(d)); week.push([d,m]); maxm = Math.max(maxm,m); }
+  bars = week.map(([d,m]) => `<div><span>${m||''}</span><i style="height:${m/maxm*80}%"></i>${DOW3[d.getDay()]}</div>`).join('');
+  const sessions = S.focus.filter(f=>f.date===today()).slice().reverse();
+  return `<div class="top"><h1>Focus</h1><div class="row" style="gap:6px"><button class="chip ${T.mode==='focus'?'on':''}" data-a="mode" data-m="focus">Focus</button><button class="chip ${T.mode==='break'?'on':''}" data-a="mode" data-m="break">Break</button></div></div>
+  <div class="cols"><div>
+  <div class="timer" id="timer">${ring(1-rem/total,300,16, T.mode==='break'?'#2ED47A':null)}<div class="lbl"><div class="t" id="tdisp">${fmt(rem)}</div><div class="muted" style="font-weight:800;letter-spacing:2px">${T.mode==='focus'?'LOCK IN':'RECOVER'}</div></div></div>
+  ${T.running || T.remaining!=null ? '' : `<div class="wrap" style="justify-content:center;margin-bottom:14px">${presets.map(p=>`<button class="chip ${p===cur?'on':''}" data-a="preset" data-v="${p}">${p} min</button>`).join('')}</div>`}
+  ${T.mode==='focus' ? `<input type="text" id="flabel" placeholder="What are you working on?" value="${esc(T.label)}" style="margin-bottom:12px">` : ''}
+  <div class="row"><button class="btn" data-a="${T.running?'pause':'start'}">${T.running?'Pause':(T.remaining!=null?'Resume':'Start')}</button>${T.running||T.remaining!=null?'<button class="btn ghost" style="width:auto" data-a="reset">Reset</button>':''}</div>
+  </div><div>
+  <h2>Last 7 days (minutes)</h2><div class="card"><div class="bars">${bars}</div></div>
+  <h2>Today · ${focusMins(today())} min</h2>
+  ${sessions.length ? `<div class="card">${sessions.map(s=>`<div class="row between jentry" style="border:0;padding:6px 0"><span>${esc(s.label||'Focus session')}</span><b>${s.mins} min</b></div>`).join('')}</div>` : '<div class="card empty">No sessions yet today. Every minute counts (1 XP each).</div>'}
+  </div></div>`;
+},
+stats(){ return statsView(); },
+me(){
+  const x = xp(), L = levelInfo(x);
+  let best = 0; S.habits.forEach(h => best = Math.max(best, bestStreak(h)));
+  const fm = S.focus.reduce((a,f)=>a+f.mins,0);
+  const cells = []; const start = addDays(new Date(), -83 - new Date().getDay() + 6 - 6);
+  const s0 = addDays(new Date(), -(7*12-1) - (6-new Date().getDay()));
+  for(let i=0;i<84;i++){ const d = addDays(s0,i); const k = dkey(d);
+    if(k > today()){ cells.push('<i style="opacity:0"></i>'); continue; }
+    const st = dayStat(d); const lvl = st.total ? st.ratio : 0;
+    cells.push(`<i style="${lvl>0?`background:rgba(255,90,31,${0.25+lvl*0.75})`:''}" title="${k}"></i>`); }
+  const jk = Object.keys(S.journal).sort().reverse();
+  const r = S.settings.reminder;
+  return `<div class="top"><h1>Profile</h1></div>
+  <div class="cols"><div>
+  <div class="card"><div class="row"><div class="avatar">${esc((S.profile.name||'?')[0].toUpperCase())}</div><div class="grow"><div style="font-size:20px;font-weight:900">${esc(S.profile.name)}</div><div class="grad-text" style="font-weight:900">Level ${L.lvl} · ${L.rank}</div></div><button class="chip" data-a="editName">Edit</button></div>
+  <div class="row between muted" style="font-size:12px;font-weight:700;margin:16px 0 6px"><span>${x} XP total</span><span>${L.need-L.into} XP to level ${L.lvl+1}</span></div><div class="bar"><i style="width:${L.into/L.need*100}%"></i></div></div>
+  <div class="grid3">
+    <div class="card"><div class="stat">🔥${perfectStreak()}</div><small>Perfect streak</small></div>
+    <div class="card"><div class="stat">🏆${best}</div><small>Best habit run</small></div>
+    <div class="card"><div class="stat">${totalCompletions()}</div><small>Check-ins</small></div>
+    <div class="card"><div class="stat">${(fm/60).toFixed(1)}h</div><small>Focused</small></div>
+    <div class="card"><div class="stat">${Object.keys(S.challenges).length}</div><small>Challenges</small></div>
+    <div class="card"><div class="stat">${S.goals.filter(g=>g.done).length}</div><small>Goals won</small></div>
+  </div>
+  <h2>Consistency · last 12 weeks</h2><div class="card"><div class="heat">${cells.join('')}</div></div>
+  </div><div>
+  <h2>Journal</h2>
+  <div class="card">${jk.length ? jk.slice(0,30).map(k => { const j = S.journal[k]; return `<div class="row jentry" data-a="journal" data-k="${k}"><div style="font-size:24px">${MOODS[(j.mood||3)-1]}</div><div class="grow"><div style="font-weight:800">${parseKey(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</div><div class="muted" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(j.text||j.gratitude||'')}</div></div></div>`; }).join('') : '<div class="empty" style="padding:10px">No entries yet. Reflect from the Today tab.</div>'}</div>
+  <h2>Settings</h2>
+  <div class="card">
+    ${A ? `<div class="row between"><div><div style="font-weight:800">Daily reminder</div><div class="muted" style="font-size:13px">A nudge to check in</div></div><button class="switch ${r.on?'on':''}" data-a="remToggle"></button></div>
+    ${r.on ? `<input type="time" id="remTime" value="${pad(r.h)}:${pad(r.m)}" style="margin-top:12px">` : ''}` : `<div style="font-weight:800">Daily reminder</div><div class="muted" style="font-size:13px;margin-top:4px">On iPhone, add a daily alarm in the Clock or Reminders app named "Ascend check-in", then open Ascend from your Home Screen. (The Android app sends reminders by itself.)</div>`}
+  </div>
+  <div class="card">
+    <button class="btn ghost" data-a="export" style="margin-bottom:10px">Export backup</button>
+    <button class="btn ghost" data-a="import" style="margin-bottom:10px">Restore backup</button>
+    <button class="btn danger" data-a="reset">Reset all data</button>
+  </div>
+  <div class="muted" style="text-align:center;font-size:12px;margin-top:8px">Ascend 1.2 · all data stays on your phone</div>
+  </div></div>`;
+}
+};
+
+function onboarding(){
+  return `<div class="onb">
+    <div class="logo grad-text">ASCEND</div>
+    <div style="font-size:20px;font-weight:800;margin:6px 0 4px">Become who you said you'd be.</div>
+    <div class="muted">Habits, streaks, goals and focus. One app to keep you disciplined.</div>
+    <label>What should we call you?</label>
+    <input type="text" id="oname" placeholder="Your name" maxlength="30">
+    <label>Pick your starter habits</label>
+    <div class="wrap" id="otpl">${TEMPLATES.slice(0,12).map((t,i)=>`<button class="chip ${[0,1,2,3].includes(i)?'on':''}" data-a="otpl" data-i="${i}">${t[0]} ${t[1]}</button>`).join('')}</div>
+    <div style="margin-top:26px"><button class="btn" data-a="start-app">Let's go</button></div>
+  </div>`;
+}
+
+function render(){
+  const nav = $('#nav');
+  if(!S.profile){ $('#main').style.padding = '0'; $('#main').innerHTML = onboarding(); nav.style.display = 'none'; return; }
+  $('#main').style.padding = ''; nav.style.display = '';
+  $('#main').innerHTML = views[tab]();
+  nav.firstElementChild.innerHTML = TABS.map(([id,l]) => `<button class="${tab===id?'on':''}" data-a="tab" data-t="${id}">${ICON[id]}${l}</button>`).join('');
+  afterRender();
+}
+function afterRender(){
+  const st = dayStat(new Date()); nat('setDayStatus', today(), st.done, st.total);
+  const li = levelInfo(xp());
+  if(S.meta.lvl == null || li.lvl < S.meta.lvl){ S.meta.lvl = li.lvl; save(); }
+  else if(li.lvl > S.meta.lvl){ S.meta.lvl = li.lvl; save(); if(!sheetOpen) setTimeout(() => celebrate('🆙', `Level ${li.lvl} reached!`, `You're now a <b>${li.rank}</b>. Every rep got you here.`, 'Claim it'), 300); }
+}
+
+/* ---------- sheets ---------- */
+let sheetOpen = false, sheetCtx = {};
+function openSheet(html){ $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#ov').classList.add('on'); sheetOpen = true; }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#ov').classList.remove('on'); sheetOpen = false; sheetCtx = {}; if(document.activeElement) document.activeElement.blur(); }
+
+function habitSheet(h){
+  const isNew = !h;
+  h = h ? JSON.parse(JSON.stringify(h)) : {id:uid(), name:'', icon:'🔥', color:COLORS[0], days:[0,1,2,3,4,5,6], created:today()};
+  sheetCtx = {type:'habit', h, isNew};
+  drawHabitSheet();
+}
+function drawHabitSheet(){
+  const {h, isNew} = sheetCtx;
+  openSheet(`<h1 style="font-size:22px">${isNew?'New habit':'Edit habit'}</h1>
+    ${isNew ? `<label>Quick picks</label><div class="wrap">${TEMPLATES.map((t,i)=>`<button class="chip" data-a="tpl" data-i="${i}">${t[0]} ${t[1]}</button>`).join('')}</div>` : ''}
+    <label>Name</label><input type="text" id="hname" value="${esc(h.name)}" placeholder="e.g. Read 10 pages" maxlength="40">
+    <label>Icon</label><div class="emojis">${ICONS.map(e=>`<button class="${e===h.icon?'on':''}" data-a="hicon" data-v="${e}">${e}</button>`).join('')}</div>
+    <label>Color</label><div class="colors">${COLORS.map(c=>`<button class="${c===h.color?'on':''}" style="background:${c}" data-a="hcolor" data-v="${c}"></button>`).join('')}</div>
+    <label>Repeat on</label><div class="days">${DOW.map((d,i)=>`<button class="${h.days.includes(i)?'on':''}" data-a="hday" data-v="${i}">${d}</button>`).join('')}</div>
+    <div style="margin-top:22px"><button class="btn" data-a="saveHabit">${isNew?'Create habit':'Save'}</button></div>
+    ${isNew ? '' : '<div style="margin-top:10px"><button class="btn danger" data-a="delHabit">Delete habit</button></div>'}`);
+}
+function syncHabitName(){ const el = $('#hname'); if(el && sheetCtx.h) sheetCtx.h.name = el.value; }
+
+function goalSheet(g){
+  const isNew = !g;
+  g = g || {id:uid(), title:'', why:'', deadline:'', milestones:[], created:today(), done:false};
+  sheetCtx = {type:'goal', g, isNew};
+  openSheet(`<h1 style="font-size:22px">${isNew?'New goal':'Edit goal'}</h1>
+    <label>Goal</label><input type="text" id="gtitle" value="${esc(g.title)}" placeholder="e.g. Run a half marathon" maxlength="60">
+    <label>Why does it matter?</label><input type="text" id="gwhy" value="${esc(g.why)}" placeholder="Your reason when it gets hard" maxlength="120">
+    <label>Deadline (optional)</label><input type="date" id="gdate" value="${esc(g.deadline)}">
+    <label>Milestones (one per line)</label><textarea id="gms" placeholder="Run 5k without stopping&#10;Run 10k&#10;Run 15k">${esc(g.milestones.map(m=>m.text).join('\n'))}</textarea>
+    <div style="margin-top:22px"><button class="btn" data-a="saveGoal">${isNew?'Create goal':'Save'}</button></div>
+    ${isNew ? '' : `<div style="margin-top:10px"><button class="btn ghost" data-a="reopenGoal" style="margin-bottom:10px;${g.done?'':'display:none'}">Mark as not achieved</button><button class="btn danger" data-a="delGoal">Delete goal</button></div>`}`);
+}
+
+function journalSheet(k){
+  const j = S.journal[k] || {mood:0, gratitude:'', text:''};
+  sheetCtx = {type:'journal', k, mood:j.mood};
+  openSheet(`<h1 style="font-size:22px">Reflection</h1><div class="muted" style="font-weight:700">${parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>
+    <label>Mood</label><div class="mood">${MOODS.map((m,i)=>`<button class="${j.mood===i+1?'on':''}" data-a="mood" data-v="${i+1}">${m}</button>`).join('')}</div>
+    <label>Grateful for</label><input type="text" id="jgrat" value="${esc(j.gratitude)}" placeholder="3 things, big or small" maxlength="200">
+    <label>Wins, lessons, tomorrow's focus</label><textarea id="jtext" placeholder="What did I win today? What will I do better tomorrow?">${esc(j.text)}</textarea>
+    <div style="margin-top:22px"><button class="btn" data-a="saveJournal">Save reflection</button></div>
+    ${S.journal[k] ? '<div style="margin-top:10px"><button class="btn danger" data-a="delJournal">Delete entry</button></div>' : ''}`);
+}
+
+/* ---------- focus timer ---------- */
+const TKEY = 'ascend.timer';
+let T = (() => { try{ return Object.assign({mode:'focus',running:false,endAt:0,remaining:null,total:0,label:''}, JSON.parse(localStorage.getItem(TKEY))||{}); }catch(e){ return {mode:'focus',running:false,endAt:0,remaining:null,total:0,label:''}; } })();
+const saveT = () => { try{ localStorage.setItem(TKEY, JSON.stringify(T)); }catch(e){} };
+const tLen = () => (T.mode==='focus' ? S.settings.focusLen : S.settings.breakLen) * 60000;
+const tRemaining = () => T.running ? Math.max(0, T.endAt - Date.now()) : (T.remaining ?? tLen());
+const fmt = ms => { const s = Math.ceil(ms/1000); return pad(Math.floor(s/60)) + ':' + pad(s%60); };
+function tStart(){
+  const rem = tRemaining(); T.total = T.total || tLen(); T.endAt = Date.now() + rem; T.running = true; T.remaining = null;
+  const lab = $('#flabel'); if(lab) T.label = lab.value;
+  nat('scheduleTimer', T.endAt, T.mode==='focus' ? 'Focus session complete 🔥' : 'Break is over', T.mode==='focus' ? 'Great work. Take a short break.' : 'Time to lock back in.');
+  nat('keepAwake', true); saveT(); render();
+}
+function tPause(){ T.remaining = tRemaining(); T.running = false; nat('cancelTimer'); nat('keepAwake', false); saveT(); render(); }
+function tReset(){ T.running = false; T.remaining = null; T.total = 0; nat('cancelTimer'); nat('keepAwake', false); saveT(); if(tab==='focus') render(); }
+function tComplete(){
+  if(T.mode === 'focus'){
+    const mins = Math.max(1, Math.round(T.total/60000));
+    S.focus.push({date: dkey(new Date(T.endAt || Date.now())), mins, label:T.label||'', ts:Date.now()}); save();
+    toast(`+${mins} XP · Session done`); T.mode = 'break';
+  } else { toast('Break over. Lock in.'); T.mode = 'focus'; }
+  T.running = false; T.remaining = null; T.total = 0; nat('keepAwake', false); saveT(); buzz(400);
+  if(tab==='focus' || tab==='today') render();
+}
+setInterval(() => {
+  if(!T.running) return;
+  const rem = tRemaining();
+  if(rem <= 0){ tComplete(); return; }
+  const el = $('#tdisp'); if(el){ el.textContent = fmt(rem); const rp = $('#timer .rp'); if(rp){ const c = parseFloat(rp.getAttribute('stroke-dasharray')); rp.setAttribute('stroke-dashoffset', c*(rem/(T.total||tLen()))); } }
+}, 500);
+
+/* ---------- coaching ---------- */
+const pick = (arr, salt) => arr[hashDay(today()+salt, arr.length)];
+const tierOf = r => r >= 0.9 ? 'elite' : r >= 0.5 ? 'rising' : 'reset';
+function yInfo(){
+  if(!S.profile) return null;
+  const y = addDays(new Date(),-1), k = dkey(y);
+  if(k < S.profile.created) return null;
+  const st = dayStat(y); if(!st.total) return null;
+  return {k, st, pct:Math.round(st.ratio*100), tier:tierOf(st.ratio), missed:S.habits.filter(h => isSched(h,y) && !isDone(h,k))};
+}
+function habitRate(h, days){ let s = 0, d = 0; for(let i=1;i<=days;i++){ const dd = addDays(new Date(),-i); if(isSched(h,dd)){ s++; if(isDone(h,dkey(dd))) d++; } } return s ? d/s : null; }
+function weakStrong(days){ const rs = S.habits.map(h => ({h, r:habitRate(h,days)})).filter(x => x.r !== null).sort((a,b) => a.r-b.r); return {weak:rs[0], strong:rs[rs.length-1]}; }
+const nextMilestone = n => STREAK_MS.find(m => m > n) || n+50;
+function actList(items){
+  return items.map(it => `<div class="act"><div class="ai">${it.i}</div><div class="at">${it.t}${it.b ? `<div style="margin-top:8px"><button class="btn sm ghost" ${it.attrs}>${it.b}</button></div>` : ''}</div></div>`).join('');
+}
+function coachItems(y){
+  const out = [], ws = weakStrong(7), dailyCount = S.habits.filter(h => h.days.length >= 6).length;
+  if(y.tier === 'reset'){
+    if(y.missed.length) out.push({i:'🎯', t:`Win back <b>${esc(y.missed[0].name)}</b> first today. The habit you skipped is the one to beat.`, b:'Go to habits', attrs:'data-a="scrollHabits"'});
+    out.push({i:'🤏', t:'Shrink it: on low-energy days do the 2-minute version of each habit. Showing up still counts.'});
+    if(dailyCount > 6) out.push({i:'✂️', t:`You have ${dailyCount} daily habits. Trim to your top 3–5 this week, then build back up.`, b:'Edit habits', attrs:'data-a="tab" data-t="habits"'});
+    if(A && !S.settings.reminder.on) out.push({i:'⏰', t:'Turn on a daily reminder so nothing slips through the cracks.', b:'Turn on reminder', attrs:'data-a="remOn"'});
+    out.push({i:'⏱️', t:'Do one 25-minute focus block before noon to rebuild momentum.', b:'Start focus', attrs:'data-a="tab" data-t="focus"'});
+    if(!S.journal[y.k]) out.push({i:'📝', t:'Write 3 lines about yesterday: what got in the way, and what you\'ll do differently.', b:'Reflect on yesterday', attrs:`data-a="journal" data-k="${y.k}"`});
+    out.push({i:'🌙', t:'Tonight, prep for tomorrow: lay out clothes and gear, and write your top 3 tasks.'});
+  } else if(y.tier === 'rising'){
+    if(y.missed.length) out.push({i:'🎯', t:`Yesterday you missed <b>${esc(y.missed.map(h => h.name).join(', '))}</b>. Do these first today, before the day gets busy.`, b:'Go to habits', attrs:'data-a="scrollHabits"'});
+    if(ws.weak && ws.weak.r < 0.8) out.push({i:'🔗', t:`<b>${esc(ws.weak.h.name)}</b> is your weakest link (${Math.round(ws.weak.r*100)}% this week).${ws.strong && ws.strong.h !== ws.weak.h ? ` Stack it right after <b>${esc(ws.strong.h.name)}</b>, your most reliable habit.` : ' Move it earlier in the day.'}`});
+    out.push({i:'📋', t:'Plan tomorrow tonight: write your top 3 priorities so you wake up with a mission.'});
+    out.push({i:'⚡', t:`Today's challenge is worth +20 XP: <b>${esc(todaysChallenge())}</b>`});
+    out.push({i:'📱', t:'Remove one friction point: put your phone in another room during your hardest habit.'});
+  } else {
+    const ps = perfectStreak();
+    out.push({i:'🛡️', t:'Protect the streak: do your hardest habit first, before the day gets noisy.'});
+    if(ps >= 1) out.push({i:'🔥', t:`You're on a <b>${ps}-day</b> perfect streak. Next milestone: <b>${nextMilestone(ps)} days</b>.`});
+    out.push({i:'⚖️', t:'Don\'t add new habits yet. Hold this level for 7 days, then raise the bar.'});
+    out.push({i:'📈', t:'Go 1% harder on one habit: 5 more minutes, one more page, one more set.'});
+    out.push({i:'😴', t:'Recovery is part of the system. Aim for 7–8 hours of sleep tonight.'});
+  }
+  return out.slice(0,5);
+}
+function coachCard(){
+  const y = yInfo(); if(!y) return '';
+  const T_ = TIER[y.tier], line = y.tier === 'reset' ? T_.sub : pick(TIER_L[y.tier],'tl');
+  return `<div class="card coach ${y.tier}" data-a="briefing">
+    <div class="row between"><span class="tag ${y.tier}">Yesterday · ${y.pct}%</span><span style="font-size:26px">${T_.em}</span></div>
+    <div style="font-size:19px;font-weight:900;margin:8px 0 4px">${T_.title}</div>
+    <div class="muted" style="font-size:14px">${esc(line)}</div>
+    <div class="quote" style="font-size:15px;margin-top:10px">“${esc(pick(TIER_Q[y.tier],'tq'))}”</div>
+    <div style="margin-top:12px;font-weight:800;color:${T_.color};font-size:13px">${y.tier==='reset'?'See your recovery plan':y.tier==='rising'?'See tips to level up':'See how to keep it going'} ›</div>
+  </div>`;
+}
+function liveLine(st){
+  if(!st.total) return '';
+  const hr = new Date().getHours(), left = st.total - st.done, to90 = Math.max(0, Math.ceil(st.total*0.9) - st.done);
+  if(st.done === st.total) return '🔥 Perfect day locked in. Reflect, rest, repeat.';
+  if(st.ratio >= 0.9) return `👑 90%+ reached! ${left} more for a perfect day.`;
+  if(st.ratio >= 0.5) return `📈 Past halfway. ${to90} more to hit 90%.`;
+  if(st.done === 0) return hr < 12 ? '🌅 Fresh day. Your first check-in sets the tone.' : hr >= 19 ? '🌙 Evening push: there\'s still time to save the day.' : '⚡ Nothing logged yet. One habit right now changes the day.';
+  return hr >= 19 ? `🌙 ${left} left. Finish strong before bed.` : `💪 ${left} to go. Momentum starts with the next one.`;
+}
+function briefingSheet(){
+  const y = yInfo(); if(!y) return;
+  S.meta.briefed = today(); save();
+  const T_ = TIER[y.tier], line = y.tier === 'reset' ? T_.sub : pick(TIER_L[y.tier],'tl');
+  const todayCount = S.habits.filter(h => isSched(h,new Date())).length;
+  openSheet(`<div class="row between"><div><div class="muted" style="font-weight:800;font-size:12px;letter-spacing:1px">DAILY BRIEFING</div><h1 style="font-size:24px">${T_.title}</h1></div><div style="font-size:40px">${T_.em}</div></div>
+   <div class="card coach ${y.tier}" style="margin-top:14px"><div class="hero"><div class="ring" style="width:96px;height:96px">${ring(y.st.ratio,96,10,T_.color)}<div class="lbl"><div class="big" style="font-size:22px">${y.pct}%</div><div class="muted" style="font-size:11px;font-weight:700">yesterday</div></div></div>
+   <div class="grow"><div style="font-weight:800">${y.st.done} of ${y.st.total} habits done</div><div class="muted" style="font-size:14px;margin-top:4px">${esc(line)}</div></div></div>
+   <div class="quote" style="font-size:16px;margin-top:14px">“${esc(pick(TIER_Q[y.tier],'tq'))}”</div></div>
+   <h2 style="margin-top:16px">${y.tier==='reset'?'Recommended actions':y.tier==='rising'?'Tips to improve further':'How to keep it going'}</h2>
+   <div class="card">${actList(coachItems(y))}</div>
+   <div class="card row"><div style="font-size:26px">📅</div><div class="grow"><div style="font-weight:800">Today: ${todayCount} habits + 1 challenge</div><div class="muted" style="font-size:13px">${y.tier==='elite'?'Target: 90%+ again. Make it back-to-back.':y.tier==='rising'?`Target: beat ${y.pct}% and reach 90%.`:'Target: 50%+. Just win the day back.'}</div></div></div>
+   <button class="btn" data-a="closeSheet">Let's go</button>`);
+}
+function maybeBrief(){ if(S.profile && S.meta.briefed !== today() && yInfo() && !sheetOpen) setTimeout(briefingSheet, 400); }
+function celebrate(em, title, text, btn){
+  openSheet(`<div class="celebrate"><div class="em">${em}</div><h1 style="font-size:26px;margin-top:12px">${title}</h1><div class="muted" style="font-size:15px;margin:8px 0 22px">${text}</div><button class="btn" data-a="closeSheet">${btn||'Keep going'}</button></div>`);
+  buzz(200);
+}
+
+/* ---------- analytics ---------- */
+let F = {range:30, habit:'all', days:'all'};
+const pctS = v => v == null ? '–' : Math.round(v*100) + '%';
+const tierColor = v => v == null ? '#26262F' : v >= 0.9 ? '#2ED47A' : v >= 0.5 ? '#FFB020' : '#FF4D5E';
+function rangeLen(){ return F.range === 'all' ? Math.max(1, Math.round((parseKey(today()) - parseKey(S.profile.created))/864e5) + 1) : F.range; }
+function periodRows(offset){
+  const start = S.profile.created, n = rangeLen(), rows = [];
+  for(let i=n-1+offset;i>=offset;i--){
+    const d = addDays(new Date(),-i), k = dkey(d); if(k < start) continue;
+    const wd = d.getDay();
+    if(F.days === 'weekdays' && (wd === 0 || wd === 6)) continue;
+    if(F.days === 'weekends' && wd > 0 && wd < 6) continue;
+    const hs = S.habits.filter(h => (F.habit === 'all' || h.id === F.habit) && isSched(h,d));
+    const done = hs.filter(h => isDone(h,k)).length, j = S.journal[k];
+    rows.push({d, k, wd, total:hs.length, done, ratio:hs.length ? done/hs.length : null, focus:focusMins(k), mood:j ? j.mood : null, ch:!!S.challenges[k], jr:!!j});
+  }
+  return rows;
+}
+function agg(rows){
+  const a = {days:rows.length, sched:0, done:0, focus:0, ch:0, jr:0, perfect:0, elite:0, rising:0, reset:0, scored:0, sum:0, moodSum:0, moodN:0, bestRun:0};
+  let run = 0;
+  rows.forEach(r => {
+    a.sched += r.total; a.done += r.done; a.focus += r.focus; if(r.ch) a.ch++; if(r.jr) a.jr++; if(r.mood){ a.moodSum += r.mood; a.moodN++; }
+    if(r.ratio !== null){ a.scored++; a.sum += r.ratio; if(r.ratio === 1){ a.perfect++; run++; a.bestRun = Math.max(a.bestRun, run); } else run = 0;
+      if(r.ratio >= 0.9) a.elite++; else if(r.ratio >= 0.5) a.rising++; else a.reset++; }
+  });
+  a.rate = a.sched ? a.done/a.sched : null; a.avg = a.scored ? a.sum/a.scored : null; a.mood = a.moodN ? a.moodSum/a.moodN : null;
+  const ks = new Set(rows.map(r => r.k));
+  a.goals = S.goals.filter(g => g.done && ks.has(g.doneAt)).length;
+  a.xp = a.done*10 + a.ch*20 + a.focus + a.jr*15 + a.goals*100;
+  return a;
+}
+function deltaHtml(cur, prev, kind){
+  if(cur == null || prev == null) return '<span class="delta flat">no prior data</span>';
+  const diff = kind === 'pct' ? Math.round((cur-prev)*100) : kind === 'dec' ? Math.round((cur-prev)*10)/10 : Math.round(cur-prev);
+  const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  return `<span class="delta ${cls}">${diff > 0 ? '▲' : diff < 0 ? '▼' : '•'} ${Math.abs(diff)}${kind === 'pct' ? ' pts' : ''} vs prev</span>`;
+}
+function scoreChart(rows){
+  let pts = rows.map(r => ({label:r.k, v:r.ratio}));
+  if(rows.length > 92){ const g = []; for(let i=0;i<rows.length;i+=7){ const c = rows.slice(i,i+7).filter(r => r.ratio !== null); g.push({label:'Week of ' + rows[i].k, v:c.length ? c.reduce((s,r) => s+r.ratio,0)/c.length : null}); } pts = g; }
+  if(!pts.length) return '<div class="empty">No days match these filters.</div>';
+  const n = pts.length, W = Math.max(n*12, 120), H = 150, bw = W/n, y = v => H - v*(H-10);
+  const bars = pts.map((p,i) => { const h = p.v === null ? 3 : Math.max(3, p.v*(H-10)); return `<rect data-a="bar" data-l="${p.label}" data-v="${p.v === null ? '' : Math.round(p.v*100)}" x="${i*bw + bw*0.15}" y="${H-h}" width="${bw*0.7}" height="${h}" rx="${Math.min(3, bw*0.2)}" fill="${tierColor(p.v)}"/>`; }).join('');
+  const ref = (v,c) => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity=".6"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${ref(0.5,'#FFB020')}${ref(0.9,'#2ED47A')}${bars}</svg>
+   <div class="row between muted" style="font-size:11px;font-weight:700;margin-top:6px"><span>${pts[0].label.replace('Week of ','')}</span><span>${n > 92 ? 'weekly averages' : 'tap a bar for details'}</span><span>${pts[n-1].label.replace('Week of ','')}</span></div>`;
+}
+function computeStats(){
+  const rows = periodRows(0), a = agg(rows);
+  let prev = null; if(F.range !== 'all'){ const p = agg(periodRows(rangeLen())); if(p.scored) prev = p; }
+  const order = [1,2,3,4,5,6,0];
+  const wd = order.map(w => { const rs = rows.filter(r => r.wd === w && r.ratio !== null); return {w, n:rs.length, v:rs.length ? rs.reduce((s,r) => s+r.ratio,0)/rs.length : null}; });
+  const half = Math.floor(rows.length/2);
+  const lb = S.habits.map(h => { let s=0,d=0,s1=0,d1=0,s2=0,d2=0; rows.forEach((r,i) => { if(isSched(h,r.d)){ s++; const dn = isDone(h,r.k); if(dn) d++; if(i < half){ s1++; if(dn) d1++; } else { s2++; if(dn) d2++; } } });
+    return {h, s, d, rate:s ? d/s : null, trend:(s1 && s2) ? d2/s2 - d1/s1 : null, cur:streak(h), best:bestStreak(h)}; }).filter(x => x.s).sort((a,b) => b.rate - a.rate);
+  const mood = [1,2,3,4,5].map(m => { const rs = rows.filter(r => r.mood === m && r.ratio !== null); return {m, n:rs.length, v:rs.length ? rs.reduce((s,r) => s+r.ratio,0)/rs.length : null}; });
+  const ks = new Set(rows.map(r => r.k)), sess = S.focus.filter(f => ks.has(f.date));
+  const tod = [['🌅 Morning',5,12],['☀️ Afternoon',12,17],['🌆 Evening',17,22],['🌙 Night',22,29]].map(([l,a0,b0]) => ({l, m:sess.filter(f => { let h = new Date(f.ts).getHours(); if(h < 5) h += 24; return h >= a0 && h < b0; }).reduce((s,f) => s+f.mins,0)}));
+  const jy = rows.filter(r => r.jr && r.ratio !== null), jn = rows.filter(r => !r.jr && r.ratio !== null);
+  const avgOf = rs => rs.length ? rs.reduce((s,r) => s+r.ratio,0)/rs.length : null;
+  return {rows, a, prev, wd, lb, mood, tod, sess, jAvg:{y:avgOf(jy), n:avgOf(jn), yn:jy.length, nn:jn.length}};
+}
+function insights(c){
+  const {a, prev, wd, lb, mood, tod, jAvg} = c, out = [];
+  if(a.scored < 3) return [{i:'🌱', t:'Keep logging for a few more days. Insights get sharper with every day of data.'}];
+  if(prev && prev.avg != null){ const d = Math.round((a.avg - prev.avg)*100);
+    out.push(d >= 3 ? {i:'🚀', t:`Your average daily score is <b>up ${d} pts</b> vs the previous period. Momentum is real.`} : d <= -3 ? {i:'⚠️', t:`Your average daily score is <b>down ${-d} pts</b> vs the previous period. Time to tighten up. See the actions below.`} : {i:'➖', t:`Your average score is steady at <b>${pctS(a.avg)}</b>, about the same as the previous period.`}); }
+  out.push({i:'🎯', t:`<b>${a.elite}</b> of ${a.scored} days were 90%+ days, <b>${a.rising}</b> were 50–89%, and <b>${a.reset}</b> were below 50%.`});
+  const wv = wd.filter(x => x.v !== null).sort((x,y) => y.v - x.v);
+  if(wv.length >= 2 && wv[0].v !== wv[wv.length-1].v) out.push({i:'📅', t:`Strongest day: <b>${DOW3[wv[0].w]}</b> (${pctS(wv[0].v)}). Weakest: <b>${DOW3[wv[wv.length-1].w]}</b> (${pctS(wv[wv.length-1].v)}).`});
+  if(lb.length >= 2) out.push({i:'🏅', t:`Most reliable habit: <b>${esc(lb[0].h.name)}</b> (${pctS(lb[0].rate)}). Needs attention: <b>${esc(lb[lb.length-1].h.name)}</b> (${pctS(lb[lb.length-1].rate)}).`});
+  const up = lb.filter(x => x.trend != null).sort((x,y) => y.trend - x.trend);
+  if(up.length && up[0].trend >= 0.15) out.push({i:'📈', t:`<b>${esc(up[0].h.name)}</b> is trending up: +${Math.round(up[0].trend*100)} pts in the second half of this period.`});
+  const hi = mood.filter(m => m.m >= 4 && m.v != null), lo = mood.filter(m => m.m <= 2 && m.v != null);
+  if(hi.length && lo.length){ const h = hi.reduce((s,m) => s+m.v*m.n,0)/hi.reduce((s,m) => s+m.n,0), l = lo.reduce((s,m) => s+m.v*m.n,0)/lo.reduce((s,m) => s+m.n,0); out.push({i:'🧠', t:`On good-mood days you score <b>${pctS(h)}</b> vs <b>${pctS(l)}</b> on low days. Your habits and mood move together.`}); }
+  if(jAvg.yn >= 2 && jAvg.nn >= 2 && jAvg.y - jAvg.n >= 0.05) out.push({i:'📝', t:`Days you journal average <b>${pctS(jAvg.y)}</b> vs ${pctS(jAvg.n)} without. Reflection pays off.`});
+  const ft = tod.reduce((s,x) => s+x.m,0); if(ft >= 30){ const best = tod.slice().sort((x,y) => y.m - x.m)[0]; out.push({i:'⏱️', t:`Your best focus window is <b>${best.l.slice(2).trim()}</b>: ${Math.round(best.m/ft*100)}% of your ${ft} focus minutes.`}); }
+  if(a.bestRun >= 2) out.push({i:'🔥', t:`Longest perfect-day run in this period: <b>${a.bestRun} days</b>.`});
+  return out;
+}
+function statActions(c){
+  const {a, wd, lb} = c, out = [];
+  const weak = lb[lb.length-1];
+  if(weak && weak.rate < 0.6) out.push({i:'🛠️', t:`Fix <b>${esc(weak.h.name)}</b>: only ${pctS(weak.rate)} done. Shrink it, move it earlier, or schedule fewer days.`, b:'Edit habit', attrs:`data-a="editHabit" data-id="${weak.h.id}"`});
+  const wv = wd.filter(x => x.v !== null && x.n >= 1).sort((x,y) => x.v - y.v);
+  if(wv.length && wv[0].v < 0.6) out.push({i:'📅', t:`<b>${DOW3[wv[0].w]}s</b> are your weakest day (${pctS(wv[0].v)}). Plan them the night before and set one non-negotiable.`});
+  if(A && !S.settings.reminder.on) out.push({i:'⏰', t:'Turn on a daily reminder. People who get a nudge are far less likely to miss a day.', b:'Turn on reminder', attrs:'data-a="remOn"'});
+  if(a.days && a.focus < a.days*10) out.push({i:'⏱️', t:`You averaged ${Math.round(a.focus/Math.max(1,a.days))} focus min/day. Book a daily 25-minute deep-work block.`, b:'Start focus', attrs:'data-a="tab" data-t="focus"'});
+  if(a.days >= 3 && a.jr < a.days/3) out.push({i:'📝', t:'Reflect at least 3 times a week. It is the fastest way to spot what is working.', b:'Reflect today', attrs:`data-a="journal" data-k="${today()}"`});
+  if(a.avg != null){
+    if(a.avg >= 0.9) out.push({i:'🚀', t:'Elite consistency. You have earned the right to add one new habit or raise the bar on an existing one.', b:'Add a habit', attrs:'data-a="newHabit"'});
+    else if(a.avg >= 0.5) out.push({i:'🎯', t:'Next target: 3 days of 90%+ this week. Do your weakest habit first each morning.'});
+    else out.push({i:'🔄', t:'Reset mode: pick your 3 most important habits and focus only on them for 7 days.', b:'Edit habits', attrs:'data-a="tab" data-t="habits"'});
+  }
+  return out.slice(0,5);
+}
+function statsView(){
+  if(!S.habits.length) return `<div class="top"><h1>Analytics</h1></div><div class="card empty"><b>No data yet</b>Add habits and start checking in to unlock analytics.</div>`;
+  const c = statsCache = computeStats(), {rows, a, prev, wd, lb, mood, tod} = c;
+  const rangeL = F.range === 'all' ? 'all time' : `last ${F.range} days`;
+  const kpi = (label, v, d) => `<div class="kpi"><small>${label}</small><div class="v">${v}</div>${d}</div>`;
+  const dist = a.scored ? [['#2ED47A',a.elite,'90%+'],['#FFB020',a.rising,'50–89%'],['#FF4D5E',a.reset,'<50%']] : [];
+  const ft = tod.reduce((s,x) => s+x.m,0), maxTod = Math.max(1, ...tod.map(x => x.m));
+  const hasMood = mood.some(m => m.n);
+  return `<div class="top"><h1>Analytics</h1><span class="chip">${rangeL}</span></div>
+  <div class="filters">
+    <div class="hscroll">${[[7,'7D'],[30,'30D'],[90,'90D'],[365,'1Y'],['all','All']].map(([v,l]) => `<button class="chip ${F.range == v ? 'on' : ''}" data-a="fRange" data-v="${v}">${l}</button>`).join('')}
+      <span style="width:6px;flex:none"></span>${[['all','All days'],['weekdays','Weekdays'],['weekends','Weekends']].map(([v,l]) => `<button class="chip ${F.days === v ? 'on' : ''}" data-a="fDays" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="hscroll" style="margin-top:8px"><button class="chip ${F.habit === 'all' ? 'on' : ''}" data-a="fHabit" data-v="all">All habits</button>${S.habits.map(h => `<button class="chip ${F.habit === h.id ? 'on' : ''}" data-a="fHabit" data-v="${h.id}">${h.icon} ${esc(h.name)}</button>`).join('')}</div>
+  </div>
+  <div class="kpis">
+    ${kpi('Completion rate', pctS(a.rate), deltaHtml(a.rate, prev && prev.rate, 'pct'))}
+    ${kpi('Avg daily score', pctS(a.avg), deltaHtml(a.avg, prev && prev.avg, 'pct'))}
+    ${kpi('Check-ins', a.done, deltaHtml(a.done, prev && prev.done))}
+    ${kpi('Perfect days', a.perfect, deltaHtml(a.perfect, prev && prev.perfect))}
+    ${kpi('Focus minutes', a.focus, deltaHtml(a.focus, prev && prev.focus))}
+    ${kpi('Avg mood', a.mood == null ? '–' : MOODS[Math.round(a.mood)-1] + ' ' + a.mood.toFixed(1), deltaHtml(a.mood, prev && prev.mood, 'dec'))}
+    ${kpi('Challenges', a.ch, deltaHtml(a.ch, prev && prev.ch))}
+    ${kpi('XP earned', a.xp, deltaHtml(a.xp, prev && prev.xp))}
+  </div>
+  <div class="cols">
+  <div class="card span2 chart"><div class="row between"><b>Daily score</b><span class="muted" style="font-size:12px">${a.scored} scored days</span></div><div style="margin-top:10px">${scoreChart(rows)}</div>
+    <div class="legend"><span><i style="background:#2ED47A"></i>90%+ elite</span><span><i style="background:#FFB020"></i>50–89% rising</span><span><i style="background:#FF4D5E"></i>&lt;50% reset</span></div></div>
+  <div class="card"><b>Score distribution</b>
+    ${a.scored ? `<div class="stack" style="margin:14px 0 10px">${dist.map(([col,n]) => n ? `<i style="width:${n/a.scored*100}%;background:${col}"></i>` : '').join('')}</div>
+    ${dist.map(([col,n,l]) => `<div class="hbar"><span class="hl"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:6px"></i>${l}</span><span class="ht"><i style="width:${n/a.scored*100}%;background:${col}"></i></span><span class="hv">${n}d</span></div>`).join('')}` : '<div class="empty">No scored days.</div>'}
+  </div>
+  <div class="card"><b>By weekday</b>${wd.map(x => `<div class="hbar"><span class="hl">${DOW3[x.w]}</span><span class="ht"><i style="width:${(x.v||0)*100}%;background:${tierColor(x.v)}"></i></span><span class="hv">${pctS(x.v)}</span></div>`).join('')}</div>
+  <div class="card span2"><div class="row between"><b>Habit leaderboard</b><span class="muted" style="font-size:12px">tap to filter</span></div>
+    <div style="overflow-x:auto"><table class="lb"><tr><th>Habit</th><th>Rate</th><th>Done</th><th>Streak</th><th>Best</th><th>Trend</th></tr>
+    ${lb.map(x => `<tr class="${F.habit === x.h.id ? 'sel' : ''}" data-a="fHabit" data-v="${F.habit === x.h.id ? 'all' : x.h.id}"><td>${x.h.icon} ${esc(x.h.name)}</td><td style="color:${tierColor(x.rate)}">${pctS(x.rate)}</td><td>${x.d}/${x.s}</td><td>🔥${x.cur}</td><td>${x.best}</td><td>${x.trend == null ? '–' : x.trend > 0.05 ? '<span class="delta up">▲</span>' : x.trend < -0.05 ? '<span class="delta down">▼</span>' : '<span class="delta flat">•</span>'}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><b>Mood vs score</b>${hasMood ? mood.map(m => `<div class="hbar"><span class="hl" style="font-size:18px">${MOODS[m.m-1]}</span><span class="ht"><i style="width:${(m.v||0)*100}%;background:${tierColor(m.v)}"></i></span><span class="hv">${m.n ? pctS(m.v) : '–'}</span></div>`).join('') : '<div class="empty" style="padding:16px">Log your mood in daily reflections to see how it links to your score.</div>'}</div>
+  <div class="card"><div class="row between"><b>Focus by time of day</b><span class="muted" style="font-size:12px">${c.sess.length} sessions · ${ft} min</span></div>${ft ? tod.map(x => `<div class="hbar"><span class="hl" style="width:96px">${x.l}</span><span class="ht"><i style="width:${x.m/maxTod*100}%;background:var(--grad)"></i></span><span class="hv">${x.m}m</span></div>`).join('') : '<div class="empty" style="padding:16px">No focus sessions in this period.</div>'}</div>
+  <div class="card"><b>💡 Insights</b><div style="margin-top:10px">${actList(insights(c))}</div></div>
+  <div class="card"><b>✅ Recommended actions</b><div style="margin-top:10px">${actList(statActions(c))}</div></div>
+  </div>
+  <button class="btn" data-a="exportXlsx" style="margin-top:4px">📊 Export to Excel</button>
+  <div class="muted" style="text-align:center;font-size:12px;margin-top:8px">Exports the current filters: daily scores, habits, check-ins, focus, journal, goals and insights.</div>`;
+}
+let statsCache = null;
+
+/* ---------- excel export (.xlsx, no libraries) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c = n; for(let k=0;k<8;k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for(const f of files){
+    const nm = enc.encode(f.name), d = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,0,true); h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,0,true); c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
+  }
+  const cs = central.reduce((s,b) => s+b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  const all = [...parts, ...central, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((s,b) => s+b.length, 0)); let p = 0;
+  for(const b of all){ out.set(b,p); p += b.length; }
+  return out;
+}
+const xEsc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = i => { let s = ''; i++; while(i > 0){ const m = (i-1) % 26; s = String.fromCharCode(65+m) + s; i = Math.floor((i-1)/26); } return s; };
+const xlDate = k => { const [y,m,d] = k.split('-').map(Number); return (Date.UTC(y,m-1,d) - Date.UTC(1899,11,30))/864e5; };
+function sheetXml(rows, widths){
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  x += '<cols>' + widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+  rows.forEach((r,ri) => {
+    x += `<row r="${ri+1}">`;
+    r.forEach((v,ci) => {
+      const ref = colName(ci) + (ri+1);
+      if(v == null || v === '') return;
+      if(ri === 0) x += `<c r="${ref}" t="inlineStr" s="1"><is><t>${xEsc(v)}</t></is></c>`;
+      else if(typeof v === 'object' && 'p' in v){ if(v.p != null) x += `<c r="${ref}" s="2"><v>${v.p}</v></c>`; }
+      else if(typeof v === 'object' && 'dt' in v) x += `<c r="${ref}" s="3"><v>${xlDate(v.dt)}</v></c>`;
+      else if(typeof v === 'number' && isFinite(v)) x += `<c r="${ref}"><v>${v}</v></c>`;
+      else x += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
+    });
+    x += '</row>';
+  });
+  return x + `</sheetData>${rows.length > 1 ? `<autoFilter ref="A1:${colName(rows[0].length-1)}${rows.length}"/>` : ''}</worksheet>`;
+}
+function buildXlsx(sheets){
+  const NS = 'http://schemas.openxmlformats.org';
+  const files = [
+    {name:'[Content_Types].xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets>${sheets.map((s,i) => `<sheet name="${xEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships">${sheets.map((s,i) => `<Relationship Id="rId${i+1}" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF5A1F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`}
+  ];
+  sheets.forEach((s,i) => files.push({name:`xl/worksheets/sheet${i+1}.xml`, data:sheetXml(s.rows, s.widths)}));
+  return zipStore(files);
+}
+const stripTags = s => String(s).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+function exportXlsx(){
+  const c = computeStats(), {rows, a, lb} = c, ks = new Set(rows.map(r => r.k));
+  const hName = F.habit === 'all' ? 'All habits' : (S.habits.find(h => h.id === F.habit) || {}).name;
+  const L = levelInfo(xp());
+  const tierName = r => r == null ? '' : r >= 0.9 ? 'Elite (90%+)' : r >= 0.5 ? 'Rising (50-89%)' : 'Reset (<50%)';
+  const yn = b => b ? 'Yes' : 'No';
+  const sheets = [
+    {name:'Summary', widths:[30,26], rows:[['Metric','Value'],
+      ['Report generated', new Date().toLocaleString()], ['Period', F.range === 'all' ? 'All time' : `Last ${F.range} days`], ['Habit filter', hName], ['Days filter', {all:'All days',weekdays:'Weekdays',weekends:'Weekends'}[F.days]],
+      ['Completion rate', {p:a.rate}], ['Average daily score', {p:a.avg}], ['Habits scheduled', a.sched], ['Check-ins completed', a.done],
+      ['Perfect days (100%)', a.perfect], ['Elite days (90%+)', a.elite], ['Rising days (50-89%)', a.rising], ['Reset days (<50%)', a.reset],
+      ['Longest perfect run (days)', a.bestRun], ['Focus minutes', a.focus], ['Average mood (1-5)', a.mood == null ? '' : Math.round(a.mood*100)/100],
+      ['Challenges completed', a.ch], ['Journal entries', a.jr], ['Goals achieved', a.goals], ['XP earned', a.xp],
+      ['Current perfect-day streak', perfectStreak()], ['Current level', `Level ${L.lvl} (${L.rank})`], ['Total XP', xp()]]},
+    {name:'Daily', widths:[12,10,11,11,9,16,11,7,11,9], rows:[['Date','Weekday','Scheduled','Completed','Score','Tier','Focus min','Mood','Challenge','Journal'],
+      ...rows.map(r => [{dt:r.k}, DOW3[r.wd], r.total, r.done, {p:r.ratio}, tierName(r.ratio), r.focus, r.mood || '', yn(r.ch), yn(r.jr)])]},
+    {name:'Habits', widths:[26,26,11,11,9,15,12,10], rows:[['Habit','Schedule','Scheduled','Completed','Rate','Current streak','Best streak','Trend'],
+      ...lb.map(x => [x.h.icon + ' ' + x.h.name, x.h.days.length === 7 ? 'Every day' : x.h.days.map(d => DOW3[d]).join(' '), x.s, x.d, {p:x.rate}, x.cur, x.best, x.trend == null ? '' : x.trend > 0.05 ? 'Up' : x.trend < -0.05 ? 'Down' : 'Flat'])]},
+    {name:'Check-ins', widths:[12,10,26,8], rows:[['Date','Weekday','Habit','Done'],
+      ...rows.flatMap(r => S.habits.filter(h => (F.habit === 'all' || h.id === F.habit) && isSched(h,r.d)).map(h => [{dt:r.k}, DOW3[r.wd], h.name, yn(isDone(h,r.k))]))]},
+    {name:'Focus', widths:[12,8,9,36], rows:[['Date','Time','Minutes','Label'],
+      ...S.focus.filter(f => ks.has(f.date)).map(f => [{dt:f.date}, new Date(f.ts).toTimeString().slice(0,5), f.mins, f.label || 'Focus session'])]},
+    {name:'Journal', widths:[12,7,8,40,60], rows:[['Date','Mood','Feeling','Grateful for','Reflection'],
+      ...Object.keys(S.journal).filter(k => ks.has(k)).sort().map(k => { const j = S.journal[k]; return [{dt:k}, j.mood || '', ['Low','Meh','Okay','Good','On fire'][(j.mood||3)-1], j.gratitude || '', j.text || '']; })]},
+    {name:'Goals', widths:[32,36,12,12,12,10,12], rows:[['Goal','Why','Deadline','Milestones done','Milestones total','Progress','Status'],
+      ...S.goals.map(g => { const n = g.milestones.length, d = g.milestones.filter(m => m.done).length; return [g.title, g.why || '', g.deadline ? {dt:g.deadline} : '', d, n, {p:n ? d/n : (g.done ? 1 : 0)}, g.done ? 'Achieved' : 'Active']; })]},
+    {name:'Insights', widths:[22,100], rows:[['Type','Detail'],
+      ...insights(c).map(x => ['Insight', stripTags(x.t)]), ...statActions(c).map(x => ['Recommended action', stripTags(x.t)])]}
+  ];
+  const bytes = buildXlsx(sheets), name = `Ascend-Analytics-${today()}.xlsx`, mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if(A && typeof A.saveFile === 'function'){
+    let bin = ''; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+    const uri = nat('saveFile', btoa(bin), name, mime);
+    if(!uri){ toast('Export failed. Please try again.'); return; }
+    lastExport = {uri, mime};
+    const canOpen = uri.startsWith('content:');
+    openSheet(`<div class="celebrate"><div class="em">📊</div><h1 style="font-size:24px;margin-top:12px">Excel report saved</h1><div class="muted" style="margin:8px 0 20px">${esc(name)}<br>saved to your <b>Downloads</b> folder · ${sheets.length} sheets</div></div>
+      ${canOpen ? '<button class="btn" data-a="openExport" style="margin-bottom:10px">Open file</button><button class="btn ghost" data-a="shareExport" style="margin-bottom:10px">Share / send</button>' : ''}<button class="btn ghost" data-a="closeSheet">Done</button>`);
+  } else {
+    webSave(bytes, name, mime).then(r => { if(r === 'downloaded') toast('Excel report downloaded'); });
+  }
+}
+let lastExport = null;
+/* Web / iPhone: use the share sheet on phones (lets you "Save to Files", Mail, WhatsApp, Excel…), else a normal download. */
+function webSave(data, name, mime){
+  const blob = new Blob([data], {type:mime});
+  try{
+    const file = new File([blob], name, {type:mime});
+    if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[file]}))
+      return navigator.share({files:[file], title:name}).then(() => 'shared', e => e && e.name === 'AbortError' ? 'cancel' : download());
+  }catch(e){}
+  return Promise.resolve(download());
+  function download(){
+    const url = URL.createObjectURL(blob), el = document.createElement('a');
+    el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+    return 'downloaded';
+  }
+}
+
+/* ---------- actions ---------- */
+const actions = {
+  tab: t => { if(sheetOpen) closeSheet(); tab = t.dataset.t; render(); window.scrollTo(0,0); },
+  closeSheet,
+  toggle: t => {
+    const k = today(), id = t.dataset.id; S.log[k] = S.log[k] || {};
+    let on = false;
+    if(S.log[k][id]) delete S.log[k][id]; else { S.log[k][id] = true; on = true; buzz(20); }
+    save();
+    if(on){
+      const h = S.habits.find(x => x.id === id), s = streak(h), st = dayStat(new Date());
+      if(st.total && st.done === st.total && S.meta.perfect !== k){ S.meta.perfect = k; save(); celebrate('🏆', 'Perfect day!', `${st.total}/${st.total} habits done. ${esc(pick(TIER_L.elite,'pd'+st.total))}<br><br>Come back tomorrow and make it back-to-back.`, 'Locked in'); }
+      else if(STREAK_MS.includes(s) && S.meta.ms !== id+k){ S.meta.ms = id+k; save(); celebrate('🔥', `${s}-day streak!`, `<b>${esc(h.icon + ' ' + h.name)}</b><br>${MS_LINES[s] || 'Keep the chain alive.'}`); }
+      else if(st.total && Math.floor(st.ratio*10) >= 9 && S.meta.hit90 !== k){ S.meta.hit90 = k; save(); toast('👑 90%+ today! Elite territory'); }
+      else if(st.total && st.ratio >= 0.5 && S.meta.hit50 !== k){ S.meta.hit50 = k; save(); toast('📈 Past halfway. Keep pushing!'); }
+      else toast('+10 XP');
+    }
+    const before = window.scrollY; render(); window.scrollTo(0,before);
+  },
+  briefing: () => briefingSheet(),
+  scrollHabits: () => { if(sheetOpen) closeSheet(); tab = 'today'; render(); setTimeout(() => { const el = $('#todayHabits'); if(el) el.scrollIntoView({behavior:'smooth'}); }, 50); },
+  remOn: () => { if(sheetOpen) closeSheet(); const r = S.settings.reminder; r.on = true; save(); nat('setReminder', true, r.h, r.m); toast(`Reminder set for ${pad(r.h)}:${pad(r.m)}`); render(); },
+  fRange: t => { F.range = t.dataset.v === 'all' ? 'all' : +t.dataset.v; render(); },
+  fDays: t => { F.days = t.dataset.v; render(); },
+  fHabit: t => { F.habit = t.dataset.v; render(); },
+  bar: t => { const v = t.dataset.v; toast(`${t.dataset.l}: ${v === '' ? 'no habits scheduled' : v + '%'}`); },
+  exportXlsx: () => { try{ exportXlsx(); }catch(e){ toast('Export failed: ' + e.message); } },
+  openExport: () => { if(lastExport) nat('openUri', lastExport.uri, lastExport.mime); },
+  shareExport: () => { if(lastExport) nat('shareUri', lastExport.uri, lastExport.mime); },
+  challenge: () => { const k = today(); if(S.challenges[k]) delete S.challenges[k]; else { S.challenges[k] = todaysChallenge(); toast('+20 XP · Challenge crushed'); buzz(30); } save(); render(); },
+  newHabit: () => habitSheet(null),
+  editHabit: t => habitSheet(S.habits.find(h=>h.id===t.dataset.id)),
+  tpl: t => { const [ic,nm] = TEMPLATES[+t.dataset.i]; sheetCtx.h.icon = ic; sheetCtx.h.name = nm; drawHabitSheet(); },
+  hicon: t => { syncHabitName(); sheetCtx.h.icon = t.dataset.v; drawHabitSheet(); },
+  hcolor: t => { syncHabitName(); sheetCtx.h.color = t.dataset.v; drawHabitSheet(); },
+  hday: t => { syncHabitName(); const v = +t.dataset.v, d = sheetCtx.h.days; const i = d.indexOf(v); if(i>=0){ if(d.length>1) d.splice(i,1); } else d.push(v); d.sort(); drawHabitSheet(); },
+  saveHabit: () => {
+    syncHabitName(); const h = sheetCtx.h; h.name = h.name.trim(); if(!h.name){ toast('Give it a name'); return; }
+    const i = S.habits.findIndex(x=>x.id===h.id); if(i>=0) S.habits[i] = h; else S.habits.push(h);
+    save(); closeSheet(); render(); toast(sheetCtx.isNew===false?'Saved':'Habit created');
+  },
+  delHabit: () => { if(!confirm('Delete this habit and its history?')) return; const id = sheetCtx.h.id; S.habits = S.habits.filter(h=>h.id!==id); for(const k in S.log) delete S.log[k][id]; save(); closeSheet(); render(); },
+  newGoal: () => goalSheet(null),
+  editGoal: t => goalSheet(S.goals.find(g=>g.id===t.dataset.id)),
+  saveGoal: () => {
+    const g = sheetCtx.g, title = $('#gtitle').value.trim(); if(!title){ toast('Name your goal'); return; }
+    g.title = title; g.why = $('#gwhy').value.trim(); g.deadline = $('#gdate').value;
+    const lines = $('#gms').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    g.milestones = lines.map(text => { const old = g.milestones.find(m=>m.text===text); return old || {id:uid(), text, done:false}; });
+    const i = S.goals.findIndex(x=>x.id===g.id); if(i>=0) S.goals[i] = g; else S.goals.push(g);
+    save(); closeSheet(); render();
+  },
+  delGoal: () => { if(!confirm('Delete this goal?')) return; S.goals = S.goals.filter(g=>g.id!==sheetCtx.g.id); save(); closeSheet(); render(); },
+  reopenGoal: () => { sheetCtx.g.done = false; save(); closeSheet(); render(); },
+  ms: t => { const g = S.goals.find(x=>x.id===t.dataset.g); const m = g && g.milestones.find(x=>x.id===t.dataset.m); if(!m) return; m.done = !m.done; if(m.done){ toast('+25 XP · Milestone'); buzz(20); } save(); render(); },
+  finishGoal: t => { const g = S.goals.find(x=>x.id===t.dataset.id); g.done = true; g.doneAt = today(); save(); toast('🏆 Goal achieved · +100 XP'); buzz(300); render(); },
+  journal: t => journalSheet(t.dataset.k),
+  mood: t => { sheetCtx.mood = +t.dataset.v; document.querySelectorAll('.mood button').forEach((b,i)=>b.classList.toggle('on', i+1===sheetCtx.mood)); },
+  saveJournal: () => { const k = sheetCtx.k, isNew = !S.journal[k]; S.journal[k] = {mood:sheetCtx.mood||3, gratitude:$('#jgrat').value.trim(), text:$('#jtext').value.trim()}; save(); closeSheet(); render(); toast(isNew?'+15 XP · Reflection saved':'Saved'); },
+  delJournal: () => { if(!confirm('Delete this entry?')) return; delete S.journal[sheetCtx.k]; save(); closeSheet(); render(); },
+  mode: t => { if(T.running && !confirm('Stop the current timer?')) return; T.mode = t.dataset.m; tReset(); render(); },
+  preset: t => { if(T.mode==='focus') S.settings.focusLen = +t.dataset.v; else S.settings.breakLen = +t.dataset.v; save(); render(); },
+  start: tStart, pause: tPause,
+  reset: () => {
+    if(tab === 'focus'){ tReset(); return; }
+    if(!confirm('Erase ALL habits, goals, journal and progress? This cannot be undone.')) return;
+    if(!confirm('Really sure? Consider exporting a backup first.')) return;
+    S = defaults(); save(); tReset(); nat('setReminder', false, 20, 0); tab = 'today'; render();
+  },
+  remToggle: () => { const r = S.settings.reminder; r.on = !r.on; save(); nat('setReminder', r.on, r.h, r.m); render(); if(r.on) toast(`Reminder set for ${pad(r.h)}:${pad(r.m)}`); },
+  editName: () => { const n = prompt('Your name', S.profile.name); if(n && n.trim()){ S.profile.name = n.trim().slice(0,30); save(); render(); } },
+  export: () => { const data = JSON.stringify(S); if(A) nat('share', data); else webSave(data, `Ascend-backup-${today()}.json`, 'application/json').then(r => { if(r === 'downloaded') toast('Backup file downloaded'); }); },
+  import: () => { sheetCtx = {type:'import'}; openSheet(`<h1 style="font-size:22px">Restore backup</h1><div class="muted">Pick or paste a backup you exported earlier. This replaces everything currently in the app.</div>${A ? '' : '<label>Backup file</label><input type="file" id="impFile" accept=".json,application/json,text/plain" style="color:var(--muted)">'}<label>${A ? 'Backup' : 'Or paste backup text'}</label><textarea id="imp" style="min-height:160px"></textarea><div style="margin-top:18px"><button class="btn" data-a="doImport">Restore</button></div>`); },
+  doImport: () => { try{ const r = JSON.parse($('#imp').value); if(!r || !r.v || !Array.isArray(r.habits)) throw 0; const d = defaults(); S = Object.assign(d, r, {settings:Object.assign(d.settings, r.settings||{})}); save(); closeSheet(); tab='today'; render(); toast('Backup restored'); const rm = S.settings.reminder; nat('setReminder', rm.on, rm.h, rm.m); }catch(e){ toast('That backup looks invalid'); } },
+  otpl: t => t.classList.toggle('on'),
+  'start-app': () => {
+    const name = $('#oname').value.trim(); if(!name){ toast('Enter your name'); $('#oname').focus(); return; }
+    const picks = [...document.querySelectorAll('#otpl .chip.on')].map(b => TEMPLATES[+b.dataset.i]);
+    S.profile = {name, created: today()};
+    S.habits = picks.map(([icon,n],i) => ({id:uid(), name:n, icon, color:COLORS[i%COLORS.length], days:[0,1,2,3,4,5,6], created:today()}));
+    save(); tab = 'today'; render(); toast('Welcome to Ascend 🔥');
+  }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if(!t) return;
+  const a = actions[t.dataset.a]; if(a){ e.preventDefault(); a(t, e); }
+});
+document.addEventListener('change', e => {
+  if(e.target.id === 'impFile' && e.target.files[0]){ e.target.files[0].text().then(t => { $('#imp').value = t; toast('Backup loaded. Tap Restore.'); }); return; }
+  if(e.target.id === 'remTime'){ const [h,m] = e.target.value.split(':').map(Number); if(isNaN(h)) return; const r = S.settings.reminder; r.h = h; r.m = m; save(); nat('setReminder', true, h, m); toast(`Reminder set for ${pad(h)}:${pad(m)}`); }
+});
+document.addEventListener('input', e => { if(e.target.id === 'flabel'){ T.label = e.target.value; saveT(); } });
+
+window.appBack = () => { if(sheetOpen){ closeSheet(); return true; } if(S.profile && tab !== 'today'){ tab = 'today'; render(); return true; } return false; };
+let lastDay = today();
+window.onAppResume = () => {
+  if(T.running && tRemaining() <= 0) tComplete();
+  if(today() !== lastDay){ lastDay = today(); if(!sheetOpen){ render(); maybeBrief(); } }
+};
+if(T.running && tRemaining() <= 0) tComplete();
+render();
+maybeBrief();
+/* Web / iPhone extras: catch up timers and new days on return, work offline, keep data from being cleared. */
+if(!A){
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') window.onAppResume(); });
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+</script>
+</body>
+</html>
